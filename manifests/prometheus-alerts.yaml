@@ -1,0 +1,34 @@
+# Lifespan-relative Prometheus alerts for 47-day, 45-day, and 160-hour (6-day) certificates.
+# Static `expiration - time() < 14d` rules page constantly on 6-day `shortlived` profiles.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cert-manager-shortlived-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: cert-manager.shortlived.rules
+      rules:
+        - alert: CertManagerCertificatePastRenewalDeadline
+          expr: |
+            (certmanager_certificate_expiration_timestamp_seconds - time())
+            <
+            0.5 * (certmanager_certificate_expiration_timestamp_seconds - certmanager_certificate_renewal_timestamp_seconds)
+            and on (name, namespace, exported_namespace)
+            certmanager_certificate_renewal_timestamp_seconds > 0
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} burned half its post-renewal buffer"
+            description: "Remaining validity is below 50% of the scheduled renewal window. Works identically for 90d, 45d (tlsserver), and 160h (shortlived) profiles."
+
+        - alert: CertManagerCertificateNotReady
+          expr: |
+            certmanager_certificate_ready_status{condition="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} is NotReady for >15m"
+            description: "Check CertificateRequest events for ACME profile errors, ARI failures, or RFC 8813/9881 key usage rejections."

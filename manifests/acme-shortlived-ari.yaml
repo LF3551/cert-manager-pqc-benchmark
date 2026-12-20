@@ -1,0 +1,65 @@
+# cert-manager v1.22+ ACME ClusterIssuers (45-day `tlsserver` & 160-hour `shortlived`)
+# Requires controller + webhook flags when using ARI:
+#   --feature-gates=ACMEUseARI=true
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-tlsserver
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: platform-tls@example.com
+    profile: tlsserver
+    renewalInformationSource: ARI
+    privateKeySecretRef:
+      name: letsencrypt-tlsserver-account-key
+    solvers:
+      - dns01:
+          nameservers:
+            - 1.1.1.1:53
+            - 8.8.8.8:53
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-dns-token
+              key: api-token
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-shortlived
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: platform-tls@example.com
+    profile: shortlived
+    renewalInformationSource: ARI
+    privateKeySecretRef:
+      name: letsencrypt-shortlived-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik
+---
+# Percentage-based renewal survives 90d -> 45d -> 160h transitions without manual edits.
+# Do NOT combine `renewBefore` with `renewBeforePercentage` (mutually exclusive).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: public-api-tls
+  namespace: gateway-system
+spec:
+  secretName: public-api-tls
+  issuerRef:
+    name: letsencrypt-tlsserver
+    kind: ClusterIssuer
+  renewBeforePercentage: 33
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+  dnsNames:
+    - api.example.com

@@ -1,0 +1,62 @@
+# cert-manager v1.22+ Parallel Post-Quantum ML-DSA Canary (Internal PKI)
+# Requires `--feature-gates=MLDSAPrivateKeys=true` on BOTH controller and webhook.
+# Do NOT overwrite an existing classical Secret in place: Go <=1.26 controllers
+# (ingress-nginx, Envoy Gateway v1.9.2, kgateway v2.4.6, Istio 1.30.x) reject ML-DSA keys.
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: pqc-selfsigned-bootstrap
+  namespace: mesh-pki
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: internal-mldsa44-root
+  namespace: mesh-pki
+spec:
+  isCA: true
+  commonName: Internal ML-DSA-44 Root CA
+  secretName: internal-mldsa44-root-secret
+  duration: 26280h # 3 years
+  renewBeforePercentage: 25
+  privateKey:
+    algorithm: MLDSA
+    size: 44 # Fits inside TCP initcwnd (12,045 B server flight <= 14,600 B)
+    rotationPolicy: Always
+  issuerRef:
+    name: pqc-selfsigned-bootstrap
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: internal-mldsa44-ca
+  namespace: mesh-pki
+spec:
+  ca:
+    secretName: internal-mldsa44-root-secret
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: payments-grpc-mldsa-canary
+  namespace: mesh-pki
+spec:
+  secretName: payments-grpc-mldsa-canary-tls
+  renewBeforePercentage: 25
+  privateKey:
+    algorithm: MLDSA
+    size: 44
+    rotationPolicy: Always
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  dnsNames:
+    - payments.mesh-pki.svc.cluster.local
+  issuerRef:
+    name: internal-mldsa44-ca
+    kind: Issuer

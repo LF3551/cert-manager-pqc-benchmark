@@ -1,0 +1,21 @@
+{
+  "benchmark": "cert-manager-pqc-tls-wire-budget",
+  "tls_protocol": "TLSv1.3",
+  "kex_groups": {
+    "classical": "X25519",
+    "hybrid_pqc": "X25519MLKEM768"
+  },
+  "tcp_mss_bytes": 1460,
+  "tcp_initcwnd_segments": 10,
+  "tcp_initcwnd_bytes": 14600,
+  "runs": 4,
+  "warmup_runs": 1,
+  "chains": [
+    { "id": "rsa-2048-classic-kex", "label": "RSA-2048 (legacy default, X25519)", "leaf_alg": "RSA", "leaf_param": "rsa_keygen_bits:2048", "ca_alg": "RSA", "ca_param": "rsa_keygen_bits:4096", "group": "X25519" },
+    { "id": "ecdsa-p256-classic-kex", "label": "ECDSA P-256 (v1.21 default, X25519)", "leaf_alg": "EC", "leaf_param": "ec_paramgen_curve:P-256", "ca_alg": "EC", "ca_param": "ec_paramgen_curve:P-384", "group": "X25519" },
+    { "id": "ecdsa-p384-mlkem", "label": "ECDSA P-384 (v1.22 default, X25519MLKEM768)", "leaf_alg": "EC", "leaf_param": "ec_paramgen_curve:P-384", "ca_alg": "EC", "ca_param": "ec_paramgen_curve:P-384", "group": "X25519MLKEM768" },
+    { "id": "mldsa-44-mlkem", "label": "ML-DSA-44 (v1.22 MLDSA default, X25519MLKEM768)", "leaf_alg": "ML-DSA-44", "leaf_param": null, "ca_alg": "ML-DSA-44", "ca_param": null, "group": "X25519MLKEM768" },
+    { "id": "mldsa-65-mlkem", "label": "ML-DSA-65 (NIST Level 3, X25519MLKEM768)", "leaf_alg": "ML-DSA-65", "leaf_param": null, "ca_alg": "ML-DSA-65", "ca_param": null, "group": "X25519MLKEM768" },
+    { "id": "mldsa-87-mlkem", "label": "ML-DSA-87 (CNSA 2.0 Level 5, X25519MLKEM768)", "leaf_alg": "ML-DSA-87", "leaf_param": null, "ca_alg": "ML-DSA-87", "ca_param": null, "group": "X25519MLKEM768" }
+  ]
+}

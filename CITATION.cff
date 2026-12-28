@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, code, or methodology, please cite both the repository and the engineering article below."
+title: "Kubernetes cert-manager for Post-Quantum TLS and 47-Day Certificates: ML-DSA, ACME Profiles, and ARI — Reproducible Benchmark (cert-manager-pqc-benchmark)"
+type: software
+authors:
+  - family-names: Aleinikov
+    given-names: Aleksei
+    website: "https://www.alekseialeinikov.com"
+repository-code: "https://github.com/LF3551/cert-manager-pqc-benchmark"
+url: "https://www.alekseialeinikov.com/en/blog/topics/security/cert-manager-post-quantum-tls-47-day-acme-kubernetes"
+license: MIT
+date-released: "2026-12-20"
+preferred-citation:
+  type: article
+  title: "Kubernetes cert-manager for Post-Quantum TLS and 47-Day Certificates: ML-DSA, ACME Profiles, and ARI"
+  authors:
+    - family-names: Aleinikov
+      given-names: Aleksei
+      website: "https://www.alekseialeinikov.com"
+  journal: "Aleksei Aleinikov Engineering Journal"
+  year: 2026
+  month: 12
+  url: "https://www.alekseialeinikov.com/en/blog/topics/security/cert-manager-post-quantum-tls-47-day-acme-kubernetes"
